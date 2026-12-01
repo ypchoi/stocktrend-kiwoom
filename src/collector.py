@@ -14,6 +14,7 @@ from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
 import redis.asyncio as redis
+from stocktrend_core.utils import REDIS_SOCKET_TIMEOUT
 from stocktrend_core import RateLimitedApiQueue
 from stocktrend_core.constants import BACKFILL_CHUNK_DAYS, BACKFILL_START_DATE
 from stocktrend_core.services import collector_metadata
@@ -30,7 +31,7 @@ KST = ZoneInfo("Asia/Seoul")
 COMPARE_FIELDS = ("o", "h", "l", "c", "v", "a")
 MISMATCH_LOG_LIMIT = 20
 
-metadata_redis = redis.from_url(settings.metadata_redis_url)
+metadata_redis = redis.from_url(settings.metadata_redis_url, socket_timeout=REDIS_SOCKET_TIMEOUT)
 # source 없이 만들면 쓰기가 PermissionError로 막힌다. 대조 전용이다.
 price_store = PriceStore()
 api_queue = RateLimitedApiQueue(settings.kiwoom_interval_secs, workers=settings.kiwoom_api_workers)
